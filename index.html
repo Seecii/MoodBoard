@@ -1,0 +1,2897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoodBoard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Circular", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f7f7;
+      color: #222222;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid #ebebeb;
+      flex-shrink: 0;
+    }
+
+    .toolbar h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #FF385C;
+      text-transform: none;
+      margin-right: auto;
+    }
+
+    .toolbar button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border: 1px solid #dddddd;
+      border-radius: 24px;
+      background: #fff;
+      color: #222222;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .toolbar button:hover {
+      background: #f7f7f7;
+      border-color: #b0b0b0;
+    }
+
+    .toolbar button:active {
+      background: #ebebeb;
+    }
+
+    .toolbar-btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #FF385C;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .toolbar-btn:hover {
+      background: #e0294d;
+    }
+
+    .toolbar-btn:active {
+      background: #c9213f;
+      transform: scale(0.98);
+    }
+
+    .toolbar-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border: 1px solid #dddddd;
+      border-radius: 24px;
+      background: #fff;
+      color: #222222;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .toolbar-icon-btn:hover {
+      background: #f7f7f7;
+      border-color: #b0b0b0;
+    }
+
+    .toolbar-icon-btn:active {
+      background: #ebebeb;
+    }
+
+    .toolbar-icon-btn svg {
+      flex-shrink: 0;
+    }
+
+    /* Cards */
+    .card {
+      position: relative;
+      background: #ffffff;
+      border: none;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: box-shadow 0.2s;
+    }
+
+    .card:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .card .delete-btn {
+      position: absolute;
+      top: 8px;
+      right: 40px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.4);
+      color: #fff;
+      font-size: 16px;
+      line-height: 28px;
+      text-align: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s, background 0.15s, transform 0.15s;
+    }
+
+    .card:hover .delete-btn {
+      opacity: 1;
+    }
+
+    .card .delete-btn:hover {
+      background: rgba(0, 0, 0, 0.6);
+      transform: scale(1.05);
+    }
+
+    .card .fav-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.4);
+      color: #fff;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s, background 0.15s, transform 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card:hover .fav-btn {
+      opacity: 1;
+    }
+
+    .card .fav-btn:hover {
+      background: rgba(0, 0, 0, 0.6);
+      transform: scale(1.1);
+    }
+
+    .card .fav-btn.active {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .card .fav-btn.active:hover {
+      background: rgba(0, 0, 0, 0.75);
+    }
+
+    .card.favorited {
+      transition: grid-column 0.3s, box-shadow 0.2s;
+    }
+
+    /* Color card */
+    .color-card .swatch {
+      height: 160px;
+    }
+
+    .color-card .hex-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #484848;
+      letter-spacing: 0.02em;
+    }
+
+    .color-card .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #717171;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .color-card .copy-btn:hover {
+      background: #f7f7f7;
+      color: #222222;
+    }
+
+    /* Modal overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      position: relative;
+      background: #ffffff;
+      border: none;
+      border-radius: 24px;
+      overflow: hidden;
+      padding: 28px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+      width: 380px;
+      max-height: 500px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border: 1px solid #ebebeb;
+      border-radius: 50%;
+      background: #fff;
+      color: #222222;
+      font-size: 14px;
+      line-height: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+
+    .modal .modal-close:hover {
+      background: #f7f7f7;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .modal h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #222222;
+      text-transform: none;
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
+    }
+
+    /* Custom color picker */
+    .picker-area {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      border-radius: 12px;
+      cursor: crosshair;
+      overflow: hidden;
+    }
+
+    .picker-area canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+    }
+
+    .picker-cursor {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.15);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .hue-slider {
+      position: relative;
+      width: 100%;
+      height: 16px;
+      margin-top: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .hue-slider canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+    }
+
+    .hue-thumb {
+      position: absolute;
+      top: -2px;
+      width: 8px;
+      height: 20px;
+      border: 2px solid #fff;
+      border-radius: 4px;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.2);
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+
+    .picker-footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .color-preview {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #ebebeb;
+      flex-shrink: 0;
+    }
+
+    .hex-input {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: #222222;
+      padding: 10px 12px;
+      border: 1px solid #dddddd;
+      border-radius: 12px;
+      width: 90px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .hex-input:focus {
+      border-color: #222222;
+      box-shadow: 0 0 0 1px #222222;
+    }
+
+    .modal .modal-actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal .url-input {
+      font-family: inherit;
+      font-size: 14px;
+      color: #222222;
+      padding: 12px 14px;
+      border: 1px solid #dddddd;
+      border-radius: 12px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .modal .url-input:focus {
+      border-color: #222222;
+      box-shadow: 0 0 0 1px #222222;
+    }
+
+    /* Image card */
+    .image-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .image-card .card-loading,
+    .image-card .card-error {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 160px;
+      font-size: 13px;
+      color: #717171;
+    }
+
+    .image-card .card-error {
+      color: #c13515;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+
+    .image-card .card-loading {
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    /* Typography card */
+    .type-card {
+      padding: 20px;
+    }
+
+    .type-card .type-tag {
+      font-family: "Circular", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      color: #717171;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+
+    .type-card .type-sample {
+      word-break: break-word;
+      color: #222222;
+      min-width: 0;
+    }
+
+    /* Typography modal form */
+    .modal-field {
+      margin-bottom: 12px;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #222222;
+      text-transform: none;
+      letter-spacing: 0;
+      margin-bottom: 6px;
+    }
+
+    .modal-field input[type="text"],
+    .modal-field select {
+      font-family: inherit;
+      font-size: 14px;
+      color: #222222;
+      padding: 10px 12px;
+      border: 1px solid #dddddd;
+      border-radius: 12px;
+      width: 100%;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .modal-field select {
+      padding-right: 36px;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23484848' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px 16px;
+    }
+
+    .modal-field input[type="text"]:focus,
+    .modal-field select:focus {
+      border-color: #222222;
+      box-shadow: 0 0 0 1px #222222;
+    }
+
+    .modal-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-row .modal-field {
+      flex: 1;
+    }
+
+    /* Typography preview */
+    .type-preview {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid #ebebeb;
+      border-radius: 12px;
+      background: #f7f7f7;
+      color: #222222;
+      word-break: break-word;
+      flex: 1;
+      overflow-y: auto;
+      transition: font-size 0.15s;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #222222;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 24px;
+      border-radius: 12px;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Board — masonry-style grid */
+    #board {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px; /* 4px × 6 */
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-auto-rows: 8px;
+      column-gap: 16px; /* 4px × 4 */
+      row-gap: 0;
+      align-content: start;
+      transition: opacity 0.15s ease;
+    }
+
+    #board.fade-out {
+      opacity: 0;
+    }
+
+    .card {
+      margin-bottom: 16px; /* 4px × 4 — simulates row gap */
+    }
+
+    .card.removing {
+      transition: opacity 0.25s, transform 0.25s;
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .card.dragging {
+      opacity: 0.15;
+      transition: opacity 0.2s;
+    }
+
+    .card.flip-animate {
+      transition: transform 0.35s cubic-bezier(0.2, 0, 0.2, 1);
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+      transform: rotate(1.5deg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      opacity: 0.85;
+    }
+
+    .drop-placeholder {
+      border: 2px dashed #dddddd;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: #b0b0b0;
+      letter-spacing: 0.02em;
+      margin-bottom: 16px;
+    }
+
+    /* Sidebar collapse/expand button */
+    .sidebar-collapse-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #717171;
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .sidebar-collapse-btn:hover {
+      color: #222222;
+      background: #f7f7f7;
+    }
+
+    .sidebar-collapse-btn svg {
+      transition: transform 0.25s cubic-bezier(0.2, 0, 0.2, 1);
+    }
+
+    #sidebar.collapsed .sidebar-collapse-btn svg {
+      transform: rotate(180deg);
+    }
+
+    /* Crossfade board list and icons during collapse */
+    #sidebar .board-list {
+      opacity: 1;
+      transition: opacity 0.25s cubic-bezier(0.2, 0, 0.2, 1);
+    }
+
+    #sidebar.collapsed .board-list {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Collapsed board icons */
+    .board-icons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      position: absolute;
+      top: 45px;
+      left: 0;
+      right: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s cubic-bezier(0.2, 0, 0.2, 1);
+    }
+
+    #sidebar.collapsed .board-icons {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .board-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid #dddddd;
+      background: #fff;
+      color: #484848;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
+      padding: 0;
+    }
+
+    .board-icon:hover {
+      background: #f7f7f7;
+      border-color: #b0b0b0;
+      transform: scale(1.05);
+    }
+
+    .board-icon.active {
+      background: #222222;
+      border-color: #222222;
+      color: #fff;
+    }
+
+    .board-icon.add-icon {
+      border: 2px dashed #dddddd;
+      background: transparent;
+      color: #717171;
+      font-size: 18px;
+      font-weight: 400;
+    }
+
+    .board-icon.add-icon:hover {
+      border-color: #b0b0b0;
+      background: #f7f7f7;
+      color: #222222;
+    }
+
+    /* Sidebar footer link */
+    .sidebar-footer-link {
+      display: block;
+      margin-top: auto;
+      padding: 12px 16px 24px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #717171;
+      text-decoration: none;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.15s;
+    }
+
+    .sidebar-footer-link:hover {
+      color: #222222;
+    }
+
+    #sidebar.collapsed .sidebar-footer-link {
+      display: none;
+    }
+
+    /* Board empty state */
+    .board-empty {
+      grid-column: 1 / -1;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-empty button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #FF385C;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .board-empty button:hover {
+      background: #e0294d;
+    }
+
+    .board-empty button:active {
+      background: #c9213f;
+      transform: scale(0.98);
+    }
+
+    .board-empty button:hover svg {
+      fill: #fff;
+    }
+
+    /* Main area: sidebar + board */
+    .main-area {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: 220px;
+      background: #ffffff;
+      border-right: 1px solid #ebebeb;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.25s cubic-bezier(0.2, 0, 0.2, 1),
+                  border-color 0.25s cubic-bezier(0.2, 0, 0.2, 1);
+      position: relative;
+    }
+
+    #sidebar.collapsed {
+      width: 56px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 8px 0 8px 6px;
+      flex-shrink: 0;
+      margin: 0 8px;
+    }
+
+    .sidebar-add-text-btn {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: #717171;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.1s, color 0.15s;
+      border-radius: 8px;
+    }
+
+    .sidebar-add-text-btn:hover {
+      background: #f7f7f7;
+      color: #222222;
+    }
+
+    .board-list {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 10px;
+    }
+
+    .board-item {
+      display: flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.1s;
+      font-size: 13px;
+      color: #484848;
+      flex-shrink: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .board-item:hover {
+      background: #f7f7f7;
+    }
+
+    .board-item.active {
+      background: #f7f7f7;
+      color: #222222;
+      font-weight: 600;
+    }
+
+    .board-item-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .board-item-name[contenteditable="true"] {
+      outline: none;
+      border-bottom: 2px solid #222222;
+      background: #fff;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    .board-item-actions {
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.15s;
+      flex-shrink: 0;
+      margin-left: 4px;
+    }
+
+    .board-item:hover .board-item-actions {
+      opacity: 1;
+    }
+
+    .board-item-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #717171;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .board-item-action:hover {
+      background: #ebebeb;
+      color: #222222;
+    }
+    /* Floating pill */
+    .floating-pill {
+      position: absolute;
+      bottom: 200px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 24px;
+      background: #ffffff;
+      border: 1px solid #dddddd;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+      z-index: 50;
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .floating-pill.dragging {
+      cursor: grabbing;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+      border-color: #dddddd;
+    }
+
+    .pill-grip {
+      display: flex;
+      align-items: center;
+      color: #dddddd;
+      margin-right: 4px;
+      cursor: grab;
+    }
+
+    .floating-pill.dragging .pill-grip {
+      cursor: grabbing;
+    }
+
+    .floating-pill button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #484848;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .floating-pill button:hover {
+      background: #f7f7f7;
+      color: #222222;
+    }
+
+    .floating-pill button:active {
+      background: #ebebeb;
+    }
+
+    .pill-divider {
+      width: 1px;
+      height: 20px;
+      background: #ebebeb;
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .pill-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0 !important;
+      color: #717171;
+    }
+
+    .pill-icon-btn:hover {
+      color: #222222;
+    }
+
+    #surprise:hover svg {
+      fill: #222222;
+    }
+
+    /* Docked pill in toolbar */
+    .floating-pill.docked {
+      position: static;
+      transform: none;
+      box-shadow: none;
+      background: transparent;
+      border: none;
+      border-left: 1px solid #ebebeb;
+      border-radius: 0;
+      padding: 4px 12px;
+      z-index: auto;
+    }
+
+    .floating-pill.docked .pill-grip {
+      cursor: grab;
+    }
+
+    .floating-pill.docked.dragging .pill-grip {
+      cursor: grabbing;
+    }
+
+    /* Toolbar snap-target highlight */
+    .toolbar.pill-snap-target {
+      background: #ffffff;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+      box-shadow: inset 0 -6px 16px rgba(0, 0, 0, 0.04), 0 2px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Theme toggle switch */
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      margin-left: 4px;
+    }
+
+    .theme-toggle input {
+      display: none;
+    }
+
+    .theme-toggle-track {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      background: #dddddd;
+      border-radius: 10px;
+      transition: background 0.3s;
+    }
+
+    .theme-toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.3s;
+    }
+
+    .theme-toggle input:checked + .theme-toggle-track {
+      background: #666666;
+    }
+
+    .theme-toggle input:checked + .theme-toggle-track .theme-toggle-thumb {
+      transform: translateX(16px);
+      background: #1a1a1a;
+    }
+
+    /* Smooth theme transition */
+    body {
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ===== Dark mode overrides ===== */
+    body.dark {
+      background: #1a1a1a;
+      color: #e0e0e0;
+    }
+
+    body.dark .toolbar {
+      background: #252525;
+      border-bottom-color: #333333;
+    }
+
+    body.dark .toolbar button {
+      background: #252525;
+      color: #e0e0e0;
+      border-color: #333333;
+    }
+
+    body.dark .toolbar button:hover {
+      background: #333333;
+      border-color: #555555;
+    }
+
+    body.dark .toolbar button:active {
+      background: #3a3a3a;
+    }
+
+    body.dark .toolbar-icon-btn {
+      background: #252525;
+      color: #e0e0e0;
+      border-color: #333333;
+    }
+
+    body.dark .toolbar-icon-btn:hover {
+      background: #333333;
+      border-color: #555555;
+    }
+
+    body.dark .toolbar-icon-btn:active {
+      background: #3a3a3a;
+    }
+
+    body.dark #sidebar {
+      background: #252525;
+      border-right-color: #333333;
+    }
+
+    body.dark .board-item {
+      color: #bbbbbb;
+    }
+
+    body.dark .board-item:hover {
+      background: #333333;
+    }
+
+    body.dark .board-item.active {
+      background: #333333;
+      color: #e0e0e0;
+    }
+
+    body.dark .board-item-name[contenteditable="true"] {
+      border-bottom-color: #e0e0e0;
+      background: #2a2a2a;
+    }
+
+    body.dark .board-item-action {
+      color: #999999;
+    }
+
+    body.dark .board-item-action:hover {
+      background: #3a3a3a;
+      color: #e0e0e0;
+    }
+
+    body.dark .sidebar-collapse-btn {
+      color: #999999;
+    }
+
+    body.dark .sidebar-collapse-btn:hover {
+      color: #e0e0e0;
+      background: #333333;
+    }
+
+    body.dark .sidebar-add-text-btn {
+      color: #999999;
+    }
+
+    body.dark .sidebar-add-text-btn:hover {
+      background: #333333;
+      color: #e0e0e0;
+    }
+
+    body.dark .sidebar-footer-link {
+      color: #999999;
+    }
+
+    body.dark .sidebar-footer-link:hover {
+      color: #e0e0e0;
+    }
+
+    body.dark .board-icon {
+      border-color: #444444;
+      background: #2a2a2a;
+      color: #bbbbbb;
+    }
+
+    body.dark .board-icon:hover {
+      background: #333333;
+      border-color: #555555;
+    }
+
+    body.dark .board-icon.active {
+      background: #e0e0e0;
+      border-color: #e0e0e0;
+      color: #1a1a1a;
+    }
+
+    body.dark .board-icon.add-icon {
+      border-color: #444444;
+      background: transparent;
+      color: #999999;
+    }
+
+    body.dark .board-icon.add-icon:hover {
+      border-color: #555555;
+      background: #333333;
+      color: #e0e0e0;
+    }
+
+    body.dark .card {
+      background: #2a2a2a;
+    }
+
+    body.dark .color-card .hex-label {
+      color: #bbbbbb;
+    }
+
+    body.dark .color-card .copy-btn {
+      color: #999999;
+    }
+
+    body.dark .color-card .copy-btn:hover {
+      background: #333333;
+      color: #e0e0e0;
+    }
+
+    body.dark .type-card .type-tag {
+      color: #999999;
+    }
+
+    body.dark .type-card .type-sample {
+      color: #e0e0e0;
+    }
+
+    body.dark .modal {
+      background: #252525;
+    }
+
+    body.dark .modal h2 {
+      color: #e0e0e0;
+    }
+
+    body.dark .modal .modal-close {
+      background: #2a2a2a;
+      color: #e0e0e0;
+      border-color: #333333;
+    }
+
+    body.dark .modal .modal-close:hover {
+      background: #333333;
+    }
+
+    body.dark .modal-field label {
+      color: #e0e0e0;
+    }
+
+    body.dark .modal-field input[type="text"],
+    body.dark .modal-field select {
+      background: #2a2a2a;
+      color: #e0e0e0;
+      border-color: #333333;
+      background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23bbbbbb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px 16px;
+    }
+
+    body.dark .modal-field input[type="text"]:focus,
+    body.dark .modal-field select:focus {
+      border-color: #e0e0e0;
+      box-shadow: 0 0 0 1px #e0e0e0;
+    }
+
+    body.dark .hex-input {
+      background: #2a2a2a;
+      color: #e0e0e0;
+      border-color: #333333;
+    }
+
+    body.dark .hex-input:focus {
+      border-color: #e0e0e0;
+      box-shadow: 0 0 0 1px #e0e0e0;
+    }
+
+    body.dark .modal .url-input {
+      background: #2a2a2a;
+      color: #e0e0e0;
+      border-color: #333333;
+    }
+
+    body.dark .modal .url-input:focus {
+      border-color: #e0e0e0;
+      box-shadow: 0 0 0 1px #e0e0e0;
+    }
+
+    body.dark .color-preview {
+      border-color: #333333;
+    }
+
+    body.dark .type-preview {
+      background: #333333;
+      border-color: #333333;
+      color: #e0e0e0;
+    }
+
+    body.dark .toast {
+      background: #e0e0e0;
+      color: #1a1a1a;
+    }
+
+    body.dark .floating-pill {
+      background: #333333;
+      border-color: #4a4a4a;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    body.dark .floating-pill button {
+      color: #bbbbbb;
+    }
+
+    body.dark .floating-pill button:hover {
+      background: #444444;
+      color: #f0f0f0;
+    }
+
+    body.dark .floating-pill button:active {
+      background: #4a4a4a;
+    }
+
+    body.dark .pill-divider {
+      background: #444444;
+    }
+
+    body.dark .pill-grip {
+      color: #444444;
+    }
+
+    body.dark .pill-icon-btn {
+      color: #999999;
+    }
+
+    body.dark .pill-icon-btn:hover {
+      color: #e0e0e0;
+    }
+
+    body.dark #surprise:hover svg {
+      fill: #e0e0e0;
+    }
+
+    body.dark .floating-pill.docked {
+      background: transparent;
+      border-color: transparent;
+      border-left-color: #333333;
+      box-shadow: none;
+    }
+
+    body.dark .drop-placeholder {
+      border-color: #444444;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    body.dark .toolbar.pill-snap-target {
+      background: #2e2e2e;
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 -6px 16px rgba(255, 255, 255, 0.03), 0 2px 20px rgba(255, 255, 255, 0.04);
+    }
+
+    body.dark .image-card .card-loading {
+      color: #999999;
+    }
+
+    body.dark #board {
+      scrollbar-color: #444444 #252525;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <h1>MoodBoard</h1>
+    <button id="save-board" class="toolbar-icon-btn" title="Save board">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Save</span>
+    </button>
+    <button id="share-board" class="toolbar-icon-btn" title="Share board">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <span>Share</span>
+    </button>
+    <label class="theme-toggle" title="Toggle dark mode">
+      <input type="checkbox" id="theme-switch">
+      <span class="theme-toggle-track">
+        <span class="theme-toggle-thumb"></span>
+      </span>
+    </label>
+  </div>
+
+  <div class="main-area">
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <button id="sidebar-toggle" class="sidebar-collapse-btn" title="Collapse sidebar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+      <div class="board-list" id="board-list">
+        <button class="sidebar-add-text-btn" id="add-board">+ Add new board</button>
+      </div>
+      <div class="board-icons" id="board-icons"></div>
+      <a href="https://seeonk.com/ai-kumon" target="_blank" rel="noopener noreferrer" class="sidebar-footer-link" title="seeonk.com">AI Kumon by Seeon</a>
+    </aside>
+    <div id="board">
+      <div class="board-empty" id="board-empty">
+        <button id="empty-surprise"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 17v4"/><path d="M17 19h4"/></svg>Surprise Me!</button>
+      </div>
+    </div>
+    <div class="floating-pill">
+      <span class="pill-grip">
+        <svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="2" cy="7" r="1.5"/><circle cx="8" cy="7" r="1.5"/><circle cx="2" cy="12" r="1.5"/><circle cx="8" cy="12" r="1.5"/></svg>
+      </span>
+      <button id="add-color">+ Color</button>
+      <button id="add-image">+ Image</button>
+      <button id="add-type">+ Typography</button>
+      <span class="pill-divider"></span>
+      <button id="remix" class="pill-icon-btn" title="Remix">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      </button>
+      <button id="surprise" class="pill-icon-btn" title="Surprise me">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 17v4"/><path d="M17 19h4"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Color picker modal -->
+  <div class="modal-overlay" id="color-modal">
+    <div class="modal">
+      <button class="modal-close" id="color-modal-close">&times;</button>
+      <h2>Pick a Color</h2>
+      <div class="picker-area" id="picker-area">
+        <canvas id="picker-canvas"></canvas>
+        <div class="picker-cursor" id="picker-cursor"></div>
+      </div>
+      <div class="hue-slider" id="hue-slider">
+        <canvas id="hue-canvas"></canvas>
+        <div class="hue-thumb" id="hue-thumb"></div>
+      </div>
+      <div class="picker-footer">
+        <div class="color-preview" id="color-preview"></div>
+        <input type="text" class="hex-input" id="hex-input" value="#B0A898" maxlength="7">
+        <button class="toolbar-btn" id="color-modal-add">Add to Board</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image URL modal -->
+  <div class="modal-overlay" id="image-modal">
+    <div class="modal">
+      <button class="modal-close" id="image-modal-close">&times;</button>
+      <h2>Add Image</h2>
+      <input type="text" class="url-input" id="image-url-input" placeholder="Paste an image URL...">
+      <div class="modal-actions">
+        <button class="toolbar-btn" id="image-modal-add">Add to Board</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Typography modal -->
+  <div class="modal-overlay" id="type-modal">
+    <div class="modal" style="height: 480px;">
+      <button class="modal-close" id="type-modal-close">&times;</button>
+      <h2>Add Typography</h2>
+      <div class="modal-field">
+        <label>Text</label>
+        <input type="text" id="type-text-input" maxlength="100" value="The Quick Brown Fox">
+      </div>
+      <div class="modal-field">
+        <label>Google Font</label>
+        <select id="type-font-select">
+          <option value="Inter">Inter</option>
+          <option value="Roboto">Roboto</option>
+          <option value="Open Sans">Open Sans</option>
+          <option value="Lato">Lato</option>
+          <option value="Montserrat">Montserrat</option>
+          <option value="Poppins">Poppins</option>
+          <option value="Raleway">Raleway</option>
+          <option value="Playfair Display">Playfair Display</option>
+          <option value="Merriweather">Merriweather</option>
+          <option value="Lora">Lora</option>
+          <option value="Oswald">Oswald</option>
+          <option value="Nunito">Nunito</option>
+          <option value="Source Sans 3">Source Sans 3</option>
+          <option value="PT Serif">PT Serif</option>
+          <option value="Work Sans">Work Sans</option>
+          <option value="DM Sans">DM Sans</option>
+          <option value="Libre Baskerville">Libre Baskerville</option>
+          <option value="Cormorant Garamond">Cormorant Garamond</option>
+          <option value="Space Grotesk">Space Grotesk</option>
+          <option value="Bitter">Bitter</option>
+        </select>
+      </div>
+      <div class="modal-row">
+        <div class="modal-field">
+          <label>Size</label>
+          <select id="type-size-select">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="large">Large</option>
+            <option value="xlarge">Extra Large</option>
+          </select>
+        </div>
+        <div class="modal-field">
+          <label>Weight</label>
+          <select id="type-weight-select">
+            <option value="300">Light</option>
+            <option value="400" selected>Regular</option>
+            <option value="700">Bold</option>
+          </select>
+        </div>
+      </div>
+      <div class="type-preview" id="type-preview">The Quick Brown Fox</div>
+      <div class="modal-actions">
+        <button class="toolbar-btn" id="type-modal-add">Add to Board</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const board = document.getElementById('board');
+    const toast = document.getElementById('toast');
+
+    // --- Favorite button helper ---
+    function createFavBtn(card) {
+      const btn = document.createElement('button');
+      btn.className = 'fav-btn';
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isFav = btn.classList.toggle('active');
+        card.classList.toggle('favorited', isFav);
+        card.dataset.fav = isFav ? '1' : '';
+
+        // Update heart fill
+        const svg = btn.querySelector('svg path');
+        svg.setAttribute('fill', isFav ? '#fff' : 'none');
+        svg.setAttribute('stroke', isFav ? '#fff' : 'currentColor');
+
+        // Change card grid span and boost height
+        const currentSpan = parseInt(card.style.gridColumn?.replace('span ', '') || '1');
+        if (isFav) {
+          card.dataset.origSpan = currentSpan;
+          card.style.gridColumn = 'span ' + Math.min(currentSpan + 1, 3);
+          // Boost height for color and type cards
+          if (card.classList.contains('color-card')) {
+            const swatch = card.querySelector('.swatch');
+            if (swatch) {
+              card.dataset.origHeight = swatch.style.height || '';
+              swatch.style.height = '280px';
+            }
+          } else if (card.classList.contains('type-card')) {
+            card.dataset.origPad = card.style.padding || '';
+            card.style.padding = '40px 30px';
+          }
+          if (card.classList.contains('image-card')) {
+            const img = card.querySelector('img');
+            if (img) {
+              card.dataset.origImgHeight = img.style.height || '';
+              img.style.height = 'auto';
+              img.style.minHeight = '280px';
+              img.style.objectFit = 'cover';
+            }
+          }
+        } else {
+          card.style.gridColumn = 'span ' + (card.dataset.origSpan || 1);
+          if (card.classList.contains('color-card')) {
+            const swatch = card.querySelector('.swatch');
+            if (swatch) swatch.style.height = card.dataset.origHeight || '';
+          } else if (card.classList.contains('type-card')) {
+            card.style.padding = card.dataset.origPad || '';
+          }
+          if (card.classList.contains('image-card')) {
+            const img = card.querySelector('img');
+            if (img) {
+              img.style.height = card.dataset.origImgHeight || '';
+              img.style.minHeight = '';
+              img.style.objectFit = '';
+            }
+          }
+        }
+        setRowSpan(card);
+        saveBoard();
+      });
+      return btn;
+    }
+
+    // --- Card removal with fade-out ---
+    function removeCard(card) {
+      card.classList.add('removing');
+      card.addEventListener('transitionend', () => {
+        card.remove();
+        saveBoard();
+        updateEmptyState();
+      }, { once: true });
+    }
+
+    // --- Masonry row-span helper ---
+    function setRowSpan(card) {
+      requestAnimationFrame(() => {
+        card.style.gridRow = 'auto'; // reset so scrollHeight reflects true content
+        const h = card.scrollHeight;
+        const span = Math.ceil((h + 16) / 8); // (content height + gap) / row unit
+        card.style.gridRow = 'span ' + span;
+      });
+    }
+
+    // --- Multi-board Persistence ---
+    let allBoards = [];
+    let activeBoardId = null;
+
+    function generateId() {
+      return 'board-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function loadAllBoards() {
+      const raw = localStorage.getItem('moodboard-data');
+      if (raw) {
+        try {
+          const data = JSON.parse(raw);
+          allBoards = data.boards || [];
+          activeBoardId = data.activeBoardId || (allBoards[0] && allBoards[0].id);
+        } catch (e) {
+          allBoards = [];
+        }
+      }
+
+      // Migrate old single-board format
+      if (allBoards.length === 0) {
+        const oldData = localStorage.getItem('moodboard');
+        let items = [];
+        if (oldData) {
+          try { items = JSON.parse(oldData); } catch (e) {}
+          localStorage.removeItem('moodboard');
+        }
+        const id = generateId();
+        allBoards = [{ id, name: 'Board 1', items }];
+        activeBoardId = id;
+        saveAllBoards();
+      }
+
+      if (!activeBoardId || !allBoards.find(b => b.id === activeBoardId)) {
+        activeBoardId = allBoards[0].id;
+      }
+    }
+
+    function saveAllBoards() {
+      localStorage.setItem('moodboard-data', JSON.stringify({
+        boards: allBoards,
+        activeBoardId
+      }));
+    }
+
+    function saveBoard() {
+      const items = [...board.children].map(card => {
+        let item = null;
+        if (card.classList.contains('color-card')) {
+          item = { type: 'color', hex: card.dataset.hex };
+        } else if (card.classList.contains('image-card')) {
+          item = { type: 'image', url: card.dataset.url };
+        } else if (card.classList.contains('type-card')) {
+          item = { type: 'type', text: card.dataset.text, font: card.dataset.font, size: card.dataset.size, weight: card.dataset.weight };
+        }
+        if (item && card.dataset.fav === '1') {
+          item.fav = true;
+          item.origSpan = parseInt(card.dataset.origSpan || '1');
+        }
+        return item;
+      }).filter(Boolean);
+
+      const boardData = allBoards.find(b => b.id === activeBoardId);
+      if (boardData) boardData.items = items;
+      saveAllBoards();
+    }
+
+    function clearBoard() {
+      board.innerHTML = '';
+      board.appendChild(boardEmpty);
+    }
+
+    function loadBoard() {
+      clearBoard();
+      const boardData = allBoards.find(b => b.id === activeBoardId);
+      if (!boardData || !boardData.items) return;
+      boardData.items.forEach(item => {
+        if (item.type === 'color') addColorCard(item.hex);
+        else if (item.type === 'image') addImageCard(item.url);
+        else if (item.type === 'type') addTypeCard(item.text, item.font, item.size, item.weight);
+
+        if (item.fav) {
+          const card = board.lastElementChild;
+          if (card) {
+            card.dataset.fav = '1';
+            card.dataset.origSpan = item.origSpan || 1;
+            card.classList.add('favorited');
+            const favBtn = card.querySelector('.fav-btn');
+            if (favBtn) {
+              favBtn.classList.add('active');
+              const svg = favBtn.querySelector('svg path');
+              if (svg) { svg.setAttribute('fill', '#fff'); svg.setAttribute('stroke', '#fff'); }
+            }
+            const currentSpan = parseInt(card.style.gridColumn?.replace('span ', '') || '1');
+            card.style.gridColumn = 'span ' + Math.min(currentSpan + 1, 3);
+            if (card.classList.contains('color-card')) {
+              const swatch = card.querySelector('.swatch');
+              if (swatch) { card.dataset.origHeight = swatch.style.height || ''; swatch.style.height = '280px'; }
+            } else if (card.classList.contains('type-card')) {
+              card.dataset.origPad = card.style.padding || '';
+              card.style.padding = '40px 30px';
+            }
+            if (card.classList.contains('image-card')) {
+              const img = card.querySelector('img');
+              if (img) { card.dataset.origImgHeight = img.style.height || ''; img.style.height = 'auto'; img.style.minHeight = '280px'; img.style.objectFit = 'cover'; }
+            }
+            setRowSpan(card);
+          }
+        }
+      });
+      updateEmptyState();
+    }
+
+    function switchBoard(newId) {
+      if (newId === activeBoardId) return;
+      saveBoard();
+      board.classList.add('fade-out');
+      board.addEventListener('transitionend', function onFade(e) {
+        if (e.propertyName !== 'opacity') return;
+        board.removeEventListener('transitionend', onFade);
+        activeBoardId = newId;
+        loadBoard();
+        saveAllBoards();
+        renderSidebar();
+        requestAnimationFrame(() => {
+          board.classList.remove('fade-out');
+        });
+      }, { once: false });
+    }
+
+    // --- Toast ---
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), 1500);
+    }
+
+    // --- Custom color picker ---
+    const colorModal = document.getElementById('color-modal');
+    const pickerArea = document.getElementById('picker-area');
+    const pickerCanvas = document.getElementById('picker-canvas');
+    const pickerCursor = document.getElementById('picker-cursor');
+    const hueSlider = document.getElementById('hue-slider');
+    const hueCanvas = document.getElementById('hue-canvas');
+    const hueThumb = document.getElementById('hue-thumb');
+    const colorPreview = document.getElementById('color-preview');
+    const hexInput = document.getElementById('hex-input');
+
+    let currentHue = 20;
+    let satX = 0.45;
+    let satY = 0.35;
+
+    function hslToRgb(h, s, l) {
+      h /= 360; s /= 100; l /= 100;
+      let r, g, b;
+      if (s === 0) { r = g = b = l; }
+      else {
+        const hue2rgb = (p, q, t) => {
+          if (t < 0) t += 1; if (t > 1) t -= 1;
+          if (t < 1/6) return p + (q - p) * 6 * t;
+          if (t < 1/2) return q;
+          if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+          return p;
+        };
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hue2rgb(p, q, h + 1/3);
+        g = hue2rgb(p, q, h);
+        b = hue2rgb(p, q, h - 1/3);
+      }
+      return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToHsl(hex) {
+      let r = parseInt(hex.slice(1, 3), 16) / 255;
+      let g = parseInt(hex.slice(3, 5), 16) / 255;
+      let b = parseInt(hex.slice(5, 7), 16) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h, s, l = (max + min) / 2;
+      if (max === min) { h = s = 0; }
+      else {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+          case g: h = ((b - r) / d + 2) / 6; break;
+          case b: h = ((r - g) / d + 4) / 6; break;
+        }
+      }
+      return [h * 360, s * 100, l * 100];
+    }
+
+    function drawPickerArea() {
+      const w = pickerCanvas.width = pickerArea.offsetWidth * 2;
+      const h = pickerCanvas.height = pickerArea.offsetHeight * 2;
+      const ctx = pickerCanvas.getContext('2d');
+
+      for (let x = 0; x < w; x++) {
+        for (let y = 0; y < h; y++) {
+          const s = (x / w) * 100;
+          const l = 100 - (y / h) * 100;
+          const lightness = l / 2 + (100 - s) * l / 200;
+          const saturation = s === 0 && l === 0 ? 0 :
+            l <= 50 ? (s * l / 50) : (s * (100 - l) / 50);
+          const [r, g, b] = hslToRgb(currentHue, Math.min(saturation, 100), lightness);
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+
+    function drawHueBar() {
+      const w = hueCanvas.width = hueSlider.offsetWidth * 2;
+      const h = hueCanvas.height = hueSlider.offsetHeight * 2;
+      const ctx = hueCanvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      for (let i = 0; i <= 360; i += 30) {
+        grad.addColorStop(i / 360, `hsl(${i}, 100%, 50%)`);
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, w, h, h / 2);
+      ctx.fill();
+    }
+
+    function updatePickerUI() {
+      pickerCursor.style.left = (satX * 100) + '%';
+      pickerCursor.style.top = (satY * 100) + '%';
+      hueThumb.style.left = ((currentHue / 360) * 100) + '%';
+
+      const s = satX * 100;
+      const l = 100 - satY * 100;
+      const lightness = l / 2 + (100 - s) * l / 200;
+      const saturation = s === 0 && l === 0 ? 0 :
+        l <= 50 ? (s * l / 50) : (s * (100 - l) / 50);
+      const [r, g, b] = hslToRgb(currentHue, Math.min(saturation, 100), lightness);
+      const hex = rgbToHex(r, g, b);
+      colorPreview.style.background = hex;
+      hexInput.value = hex.toUpperCase();
+    }
+
+    function initPicker() {
+      drawPickerArea();
+      drawHueBar();
+      updatePickerUI();
+    }
+
+    // Picker area interaction
+    function handlePickerMove(e) {
+      const rect = pickerArea.getBoundingClientRect();
+      satX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      satY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      updatePickerUI();
+    }
+
+    pickerArea.addEventListener('pointerdown', (e) => {
+      handlePickerMove(e);
+      const onMove = (ev) => handlePickerMove(ev);
+      const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+
+    // Hue slider interaction
+    function handleHueMove(e) {
+      const rect = hueSlider.getBoundingClientRect();
+      currentHue = Math.max(0, Math.min(360, (e.clientX - rect.left) / rect.width * 360));
+      drawPickerArea();
+      updatePickerUI();
+    }
+
+    hueSlider.addEventListener('pointerdown', (e) => {
+      handleHueMove(e);
+      const onMove = (ev) => handleHueMove(ev);
+      const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+
+    // Hex input
+    hexInput.addEventListener('change', () => {
+      const val = hexInput.value.trim();
+      if (/^#[0-9a-f]{6}$/i.test(val)) {
+        const [h, s, l] = hexToHsl(val);
+        currentHue = h;
+        const normL = l / 100;
+        const normS = s / 100;
+        satY = 1 - (2 * normL) / (1 + normS * (normL <= 0.5 ? 1 : (1 - (2*normL - 1)/ (normL <= 0.5 ? 1 : 1) )));
+        satX = normS;
+        satY = Math.max(0, Math.min(1, 1 - normL));
+        satX = Math.max(0, Math.min(1, normS));
+        drawPickerArea();
+        updatePickerUI();
+      }
+    });
+
+    // Modal open/close
+    document.getElementById('add-color').addEventListener('click', () => {
+      colorModal.classList.add('open');
+      requestAnimationFrame(initPicker);
+    });
+
+    document.getElementById('color-modal-close').addEventListener('click', () => {
+      colorModal.classList.remove('open');
+    });
+
+    colorModal.addEventListener('click', (e) => {
+      if (e.target === colorModal) colorModal.classList.remove('open');
+    });
+
+    document.getElementById('color-modal-add').addEventListener('click', () => {
+      addColorCard(hexInput.value);
+      colorModal.classList.remove('open');
+    });
+
+    function addColorCard(hex) {
+      const card = document.createElement('div');
+      card.className = 'card color-card';
+      card.dataset.hex = hex;
+
+      const swatch = document.createElement('div');
+      swatch.className = 'swatch';
+      swatch.style.background = hex;
+
+      const label = document.createElement('div');
+      label.className = 'hex-label';
+
+      const labelText = document.createElement('span');
+      labelText.textContent = hex.toUpperCase();
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'copy-btn';
+      copyBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(hex.toUpperCase()).then(() => showToast('Copied!'));
+      });
+
+      label.append(labelText, copyBtn);
+
+      const fav = createFavBtn(card);
+      const del = document.createElement('button');
+      del.className = 'delete-btn';
+      del.textContent = '\u00d7';
+      del.addEventListener('click', () => removeCard(card));
+
+      card.append(swatch, label, fav, del);
+      board.appendChild(card);
+      makeDraggable(card);
+      setRowSpan(card);
+      saveBoard();
+    }
+
+    // --- Image modal ---
+    const imageModal = document.getElementById('image-modal');
+    const imageUrlInput = document.getElementById('image-url-input');
+
+    document.getElementById('add-image').addEventListener('click', () => {
+      imageUrlInput.value = '';
+      imageModal.classList.add('open');
+      requestAnimationFrame(() => imageUrlInput.focus());
+    });
+
+    document.getElementById('image-modal-close').addEventListener('click', () => {
+      imageModal.classList.remove('open');
+    });
+
+    imageModal.addEventListener('click', (e) => {
+      if (e.target === imageModal) imageModal.classList.remove('open');
+    });
+
+    document.getElementById('image-modal-add').addEventListener('click', () => {
+      const url = imageUrlInput.value.trim();
+      if (url) {
+        addImageCard(url);
+        imageModal.classList.remove('open');
+      }
+    });
+
+    imageUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const url = imageUrlInput.value.trim();
+        if (url) {
+          addImageCard(url);
+          imageModal.classList.remove('open');
+        }
+      }
+    });
+
+    function addImageCard(url) {
+      const card = document.createElement('div');
+      card.className = 'card image-card';
+      card.dataset.url = url;
+
+      const loading = document.createElement('div');
+      loading.className = 'card-loading';
+      loading.textContent = 'Loading\u2026';
+      card.appendChild(loading);
+
+      const fav = createFavBtn(card);
+      card.appendChild(fav);
+
+      const del = document.createElement('button');
+      del.className = 'delete-btn';
+      del.textContent = '\u00d7';
+      del.addEventListener('click', () => removeCard(card));
+      card.appendChild(del);
+
+      board.appendChild(card);
+      makeDraggable(card);
+
+      const img = new Image();
+      img.onload = () => {
+        loading.remove();
+        const ratio = img.naturalWidth / img.naturalHeight;
+        const colSpan = ratio > 2.2 ? 3 : ratio > 1.3 ? 2 : 1;
+        if (colSpan > 1) card.style.gridColumn = 'span ' + colSpan;
+        card.insertBefore(img, del);
+        setRowSpan(card);
+      };
+      img.onerror = () => {
+        removeCard(card);
+      };
+      img.src = url;
+      setRowSpan(card); // for loading state
+      saveBoard();
+    }
+
+    // --- Typography modal ---
+    const typeModal = document.getElementById('type-modal');
+    const typeTextInput = document.getElementById('type-text-input');
+    const typeFontSelect = document.getElementById('type-font-select');
+    const typeSizeSelect = document.getElementById('type-size-select');
+    const typeWeightSelect = document.getElementById('type-weight-select');
+
+    const loadedFonts = new Set();
+    function loadGoogleFont(family, weight) {
+      const key = family + ':' + weight;
+      if (loadedFonts.has(key)) return;
+      loadedFonts.add(key);
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=' +
+        encodeURIComponent(family) + ':wght@' + weight + '&display=swap';
+      document.head.appendChild(link);
+    }
+
+    const typePreview = document.getElementById('type-preview');
+    const sizeMap = { small: 16, medium: 24, large: 36, xlarge: 48 };
+    const sizeLabelMap = { small: 'S', medium: 'M', large: 'L', xlarge: 'XL' };
+    const weightLabelMap = { '300': 'Light', '400': 'Regular', '700': 'Bold' };
+
+    function updateTypePreview() {
+      const font = typeFontSelect.value;
+      const weight = typeWeightSelect.value;
+      loadGoogleFont(font, weight);
+      typePreview.textContent = typeTextInput.value || 'The Quick Brown Fox';
+      typePreview.style.fontFamily = '"' + font + '", sans-serif';
+      typePreview.style.fontSize = sizeMap[typeSizeSelect.value] + 'px';
+      typePreview.style.fontWeight = weight;
+    }
+
+    typeTextInput.addEventListener('input', updateTypePreview);
+    typeFontSelect.addEventListener('change', updateTypePreview);
+    typeSizeSelect.addEventListener('change', updateTypePreview);
+    typeWeightSelect.addEventListener('change', updateTypePreview);
+
+    document.getElementById('add-type').addEventListener('click', () => {
+      typeTextInput.value = 'The Quick Brown Fox';
+      typeFontSelect.value = 'Inter';
+      typeSizeSelect.value = 'medium';
+      typeWeightSelect.value = '400';
+      updateTypePreview();
+      typeModal.classList.add('open');
+      requestAnimationFrame(() => typeTextInput.focus());
+    });
+
+    document.getElementById('type-modal-close').addEventListener('click', () => {
+      typeModal.classList.remove('open');
+    });
+
+    typeModal.addEventListener('click', (e) => {
+      if (e.target === typeModal) typeModal.classList.remove('open');
+    });
+
+    document.getElementById('type-modal-add').addEventListener('click', () => {
+      const text = typeTextInput.value.trim() || 'The Quick Brown Fox';
+      const font = typeFontSelect.value;
+      const size = typeSizeSelect.value;
+      const weight = typeWeightSelect.value;
+      addTypeCard(text, font, size, weight);
+      typeModal.classList.remove('open');
+    });
+
+    function addTypeCard(text, font, size, weight) {
+      loadGoogleFont(font, weight);
+
+      const card = document.createElement('div');
+      card.className = 'card type-card';
+      card.dataset.text = text;
+      card.dataset.font = font;
+      card.dataset.size = size;
+      card.dataset.weight = weight;
+
+      const tag = document.createElement('div');
+      tag.className = 'type-tag';
+      tag.textContent = font + ', ' + sizeLabelMap[size] + ', ' + weightLabelMap[weight];
+
+      const sample = document.createElement('div');
+      sample.className = 'type-sample';
+      sample.textContent = text;
+      sample.style.fontFamily = '"' + font + '", sans-serif';
+      sample.style.fontSize = sizeMap[size] + 'px';
+      sample.style.fontWeight = weight;
+
+      const fav = createFavBtn(card);
+      const del = document.createElement('button');
+      del.className = 'delete-btn';
+      del.textContent = '\u00d7';
+      del.addEventListener('click', () => removeCard(card));
+
+      card.append(tag, sample, fav, del);
+      board.appendChild(card);
+      makeDraggable(card);
+
+      // measure natural text width off-screen, then set span
+      function measureAndSpan() {
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;' +
+          'font-family:"' + font + '",sans-serif;' +
+          'font-size:' + sizeMap[size] + 'px;' +
+          'font-weight:' + weight + ';';
+        probe.textContent = text;
+        document.body.appendChild(probe);
+        const textWidth = probe.offsetWidth + 40; // + card padding
+        document.body.removeChild(probe);
+        const colWidth = 200 + 16;
+        const span = Math.min(2, Math.max(1, Math.ceil(textWidth / colWidth)));
+        card.style.gridColumn = 'span ' + span;
+      }
+
+      document.fonts.ready.then(() => {
+        requestAnimationFrame(() => {
+          measureAndSpan();
+          setRowSpan(card);
+        });
+      });
+      saveBoard();
+    }
+
+    // --- Drag & Drop ---
+    let draggedCard = null;
+    let dragGhost = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    let placeholder = null;
+    let dragOriginalNext = null; // track original position
+
+    const emptyImg = new Image();
+    emptyImg.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+    function createPlaceholder(refCard) {
+      if (!placeholder) {
+        placeholder = document.createElement('div');
+        placeholder.className = 'drop-placeholder';
+        placeholder.textContent = 'Drop here';
+      }
+      // Match the dragged card's column span and row span
+      placeholder.style.gridColumn = draggedCard.style.gridColumn || '';
+      placeholder.style.gridRow = draggedCard.style.gridRow || '';
+      return placeholder;
+    }
+
+    function getDropTarget(clientX, clientY) {
+      const cards = [...board.children].filter(c => c !== draggedCard && c !== placeholder);
+      let closest = null;
+      let closestDist = Infinity;
+      let insertBefore = true;
+
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dist = Math.hypot(clientX - cx, clientY - cy);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closest = card;
+          // If cursor is past the center, insert after
+          insertBefore = clientY < cy || (clientY === cy && clientX < cx);
+        }
+      }
+      return { closest, insertBefore };
+    }
+
+    function flipAnimate() {
+      const cards = [...board.children].filter(c => c !== boardEmpty);
+      const firstRects = new Map();
+      cards.forEach(c => {
+        if (c !== placeholder) firstRects.set(c, c.getBoundingClientRect());
+      });
+      return function play() {
+        cards.forEach(c => {
+          if (c === placeholder) return;
+          const first = firstRects.get(c);
+          if (!first) return;
+          const last = c.getBoundingClientRect();
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          if (dx === 0 && dy === 0) return;
+          c.style.transform = `translate(${dx}px, ${dy}px)`;
+          c.classList.remove('flip-animate');
+          requestAnimationFrame(() => {
+            c.classList.add('flip-animate');
+            c.style.transform = '';
+            c.addEventListener('transitionend', () => {
+              c.classList.remove('flip-animate');
+            }, { once: true });
+          });
+        });
+      };
+    }
+
+    function makeDraggable(card) {
+      card.draggable = true;
+      card.style.cursor = 'grab';
+
+      card.addEventListener('dragstart', (e) => {
+        draggedCard = card;
+        card.classList.add('dragging');
+        pill.style.pointerEvents = 'none';
+        pill.style.opacity = '0.5';
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setDragImage(emptyImg, 0, 0);
+
+        dragOffsetX = e.offsetX;
+        dragOffsetY = e.offsetY;
+        dragGhost = card.cloneNode(true);
+        dragGhost.className = 'card drag-ghost';
+        if (card.classList.contains('color-card')) dragGhost.classList.add('color-card');
+        if (card.classList.contains('image-card')) dragGhost.classList.add('image-card');
+        if (card.classList.contains('type-card')) dragGhost.classList.add('type-card');
+        dragGhost.style.width = card.offsetWidth + 'px';
+        dragGhost.style.left = (e.clientX - dragOffsetX) + 'px';
+        dragGhost.style.top = (e.clientY - dragOffsetY) + 'px';
+        document.body.appendChild(dragGhost);
+
+        // Remember original position and insert placeholder
+        dragOriginalNext = card.nextSibling;
+        createPlaceholder(card);
+        board.insertBefore(placeholder, card.nextSibling);
+      });
+
+      let flipCooldown = false;
+      card.addEventListener('drag', (e) => {
+        if (!dragGhost || (e.clientX === 0 && e.clientY === 0)) return;
+        dragGhost.style.left = (e.clientX - dragOffsetX) + 'px';
+        dragGhost.style.top = (e.clientY - dragOffsetY) + 'px';
+
+        if (flipCooldown || !draggedCard || !placeholder) return;
+
+        const { closest, insertBefore } = getDropTarget(e.clientX, e.clientY);
+        if (!closest) return;
+
+        const ref = insertBefore ? closest : closest.nextSibling;
+        if (placeholder.nextSibling === ref || placeholder === ref) return;
+
+        flipCooldown = true;
+        const play = flipAnimate();
+        board.insertBefore(placeholder, ref);
+        play();
+        setTimeout(() => { flipCooldown = false; }, 380);
+      });
+
+      card.addEventListener('dragend', (e) => {
+        if (placeholder && placeholder.parentNode) {
+          // Check if placeholder is still at the original position (same-spot drop)
+          const backToOriginal = placeholder.nextSibling === dragOriginalNext
+            || (placeholder.nextSibling === draggedCard && draggedCard.nextSibling === dragOriginalNext);
+
+          if (backToOriginal) {
+            // Just remove placeholder, no move needed
+            placeholder.remove();
+          } else {
+            const play = flipAnimate();
+            board.insertBefore(draggedCard, placeholder);
+            placeholder.remove();
+            play();
+            saveBoard();
+          }
+        } else {
+          // Dropped outside board / non-card area — snap back to original position
+          if (placeholder) placeholder.remove();
+          const play = flipAnimate();
+          board.insertBefore(draggedCard, dragOriginalNext);
+          play();
+        }
+        card.classList.remove('dragging');
+        if (dragGhost) { dragGhost.remove(); dragGhost = null; }
+        pill.style.pointerEvents = '';
+        pill.style.opacity = '';
+        placeholder = null;
+        draggedCard = null;
+        dragOriginalNext = null;
+      });
+    }
+
+    // Allow dropping on the board itself (for empty areas)
+    board.addEventListener('dragover', (e) => {
+      if (!draggedCard) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    });
+
+    // --- Remix ---
+    document.getElementById('remix').addEventListener('click', () => {
+      const cards = [...board.children].filter(c => c !== boardEmpty);
+      if (cards.length < 2) return;
+
+      const play = flipAnimate();
+
+      // Fisher-Yates shuffle
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      cards.forEach(c => board.appendChild(c));
+
+      play();
+      saveBoard();
+    });
+
+    // --- Surprise me ---
+    const randomFonts = [...typeFontSelect.options].map(o => o.value);
+    const randomSizes = ['small', 'medium', 'large', 'xlarge'];
+    const randomWeights = ['300', '400', '700'];
+    const randomPhrases = [
+      'He was a boy, she was a girl',
+      'Can I make it any more obvious?',
+      'He was a punk, she did ballet',
+      'What more can I say?',
+      'He wanted her, she\'d never tell',
+      'Secretly she wanted him as well',
+      'They had a problem with his baggy clothes',
+      'He was a skater boy',
+      'She said, "See you later, boy"',
+      'He wasn\'t good enough for her',
+      'She had a pretty face',
+      'But her head was up in space',
+      'She needed to come back down to earth',
+      'Five years from now, she sits at home',
+      'Feeding the baby, she\'s all alone',
+      'Skater boy rockin\' up MTV',
+      'They\'ve all got tickets to see his show',
+      'Looks up at the man that she turned down',
+      'Now he\'s a super star',
+      'Slammin\' on his guitar',
+      'Does your pretty face see what he\'s worth?',
+      'Sorry, girl, but you missed out',
+      'Well, tough luck that boy\'s mine now',
+      'We are more than just good friends',
+      'This is how the story ends',
+      'Too bad that you couldn\'t see',
+      'See the man that boy could be',
+      'There is more that meets the eye',
+      'I see the soul that is inside',
+      'He\'s just a boy, and I\'m just a girl',
+      'We are in love, haven\'t you heard',
+      'How we rock each other\'s world',
+      'I\'m with the skater boy',
+      'I\'ll be back stage after the show',
+      'Singing the song we wrote',
+      'About a girl you used to know'
+    ];
+
+    function randomHex() {
+      return '#' + Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0');
+    }
+
+    function randomPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    const unsplashPhotos = [
+      'photo-1514888286974-6c03e2ca1dba',
+      'photo-1573865526739-10659fec78a5',
+      'photo-1495360010541-f48722b34f7d',
+      'photo-1526336024174-e58f5cdd8e13',
+      'photo-1543852786-1cf6624b9987',
+      'photo-1596854407944-bf87f6fdd49e',
+      'photo-1533738363-b7f9aef128ce',
+      'photo-1561948955-570b270e7c36',
+      'photo-1518791841217-8f162f1e1131',
+      'photo-1478098711619-5ab0b478d6e6',
+      'photo-1587300003388-59208cc962cb',
+      'photo-1587402092301-725e37c70fd8',
+      'photo-1548199973-03cce0bbc87b',
+      'photo-1517849845537-4d257902454a',
+      'photo-1530281700549-e82e7bf110d6',
+      'photo-1477884213360-7e9d7dcc8f9b',
+      'photo-1583511655857-d19b40a7a54e',
+      'photo-1558788353-f76d92427f16',
+      'photo-1574158622682-e40e69881006',
+      'photo-1533743983669-94fa5c4338ec',
+      'photo-1568572933382-74d440642117',
+      'photo-1601758228041-f3b2795255f1',
+      'photo-1592194996308-7b43878e84a6',
+      'photo-1494256997604-768d1f608cac',
+      'photo-1529778873920-4da4926a72c2',
+      'photo-1561037404-61cd46aa615b',
+      'photo-1534361960057-19889db9621e',
+      'photo-1588943211346-0908a1fb0b01',
+      'photo-1552053831-71594a27632d',
+      'photo-1537151625747-768eb6cf92b2'
+    ];
+    function randomCatDogUrl() {
+      const id = randomPick(unsplashPhotos);
+      const w = randomPick([400, 500, 600]);
+      return 'https://images.unsplash.com/' + id + '?w=' + w + '&fit=crop&auto=format';
+    }
+
+    function doSurprise() {
+      const type = randomPick(['color', 'image', 'type']);
+      if (type === 'color') {
+        addColorCard(randomHex());
+      } else if (type === 'image') {
+        addImageCard(randomCatDogUrl());
+      } else {
+        addTypeCard(
+          randomPick(randomPhrases),
+          randomPick(randomFonts),
+          randomPick(randomSizes),
+          randomPick(randomWeights)
+        );
+      }
+      updateEmptyState();
+    }
+
+    document.getElementById('surprise').addEventListener('click', doSurprise);
+    document.getElementById('empty-surprise').addEventListener('click', doSurprise);
+
+    // --- Empty state ---
+    const boardEmpty = document.getElementById('board-empty');
+    function updateEmptyState() {
+      const hasCards = [...board.children].some(c => c !== boardEmpty);
+      boardEmpty.style.display = hasCards ? 'none' : 'flex';
+    }
+
+    // --- Export board as PNG ---
+    function exportBoardAsPng(boardData) {
+      // If exporting a different board, we need to switch to it first
+      const needSwitch = boardData.id !== activeBoardId;
+      if (needSwitch) {
+        saveBoard();
+        activeBoardId = boardData.id;
+        loadBoard();
+      }
+
+      // Wait for images and fonts to load
+      document.fonts.ready.then(() => {
+        setTimeout(() => {
+          html2canvas(board, {
+            backgroundColor: document.body.classList.contains('dark') ? '#1a1a1a' : '#f5f3f0',
+            useCORS: true,
+            scale: 2
+          }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = (boardData.name || 'moodboard') + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Exported!');
+
+            if (needSwitch) {
+              // Switch back
+              activeBoardId = allBoards.find(b => b.id !== boardData.id)?.id || boardData.id;
+              loadBoard();
+              saveAllBoards();
+              renderSidebar();
+            }
+          });
+        }, 100);
+      });
+    }
+
+    // --- Sidebar ---
+    const sidebar = document.getElementById('sidebar');
+    const boardList = document.getElementById('board-list');
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+
+    const addBoardBtn = document.getElementById('add-board');
+
+    function renderSidebar() {
+      boardList.innerHTML = '';
+      boardList.appendChild(addBoardBtn);
+      allBoards.forEach(b => {
+        const item = document.createElement('div');
+        item.className = 'board-item' + (b.id === activeBoardId ? ' active' : '');
+
+        const name = document.createElement('span');
+        name.className = 'board-item-name';
+        name.textContent = b.name;
+
+        name.addEventListener('blur', () => {
+          name.contentEditable = 'false';
+          const newName = name.textContent.trim() || 'Untitled';
+          b.name = newName;
+          name.textContent = newName;
+          saveAllBoards();
+          renderSidebar();
+        });
+
+        name.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            name.blur();
+          }
+        });
+
+        const actions = document.createElement('div');
+        actions.className = 'board-item-actions';
+
+        // Pencil (rename) button
+        const edit = document.createElement('button');
+        edit.className = 'board-item-action';
+        edit.title = 'Rename';
+        edit.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
+        edit.addEventListener('click', (e) => {
+          e.stopPropagation();
+          name.contentEditable = 'true';
+          name.focus();
+          const range = document.createRange();
+          range.selectNodeContents(name);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        });
+
+        // Save as PNG button
+        const save = document.createElement('button');
+        save.className = 'board-item-action';
+        save.title = 'Export as PNG';
+        save.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        save.addEventListener('click', (e) => {
+          e.stopPropagation();
+          exportBoardAsPng(b);
+        });
+
+        // Delete button
+        const del = document.createElement('button');
+        del.className = 'board-item-action';
+        del.title = 'Delete';
+        del.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (allBoards.length <= 1) return;
+          const wasActive = activeBoardId === b.id;
+          allBoards = allBoards.filter(bd => bd.id !== b.id);
+          if (wasActive) {
+            board.classList.add('fade-out');
+            board.addEventListener('transitionend', function onFade(ev) {
+              if (ev.propertyName !== 'opacity') return;
+              board.removeEventListener('transitionend', onFade);
+              activeBoardId = allBoards[0].id;
+              loadBoard();
+              saveAllBoards();
+              renderSidebar();
+              requestAnimationFrame(() => board.classList.remove('fade-out'));
+            });
+          } else {
+            saveAllBoards();
+            renderSidebar();
+          }
+        });
+
+        actions.append(edit, save, del);
+        item.append(name, actions);
+
+        item.addEventListener('click', () => {
+          switchBoard(b.id);
+        });
+
+        boardList.appendChild(item);
+      });
+
+      // Render collapsed board icons
+      const boardIcons = document.getElementById('board-icons');
+      boardIcons.innerHTML = '';
+
+      // Add new board icon
+      const addIcon = document.createElement('button');
+      addIcon.className = 'board-icon add-icon';
+      addIcon.textContent = '+';
+      addIcon.title = 'New board';
+      addIcon.addEventListener('click', createNewBoard);
+      boardIcons.appendChild(addIcon);
+
+      allBoards.forEach(b => {
+        const icon = document.createElement('button');
+        icon.className = 'board-icon' + (b.id === activeBoardId ? ' active' : '');
+        icon.textContent = (b.name || 'U').charAt(0).toUpperCase();
+        icon.title = b.name;
+        icon.addEventListener('click', () => {
+          switchBoard(b.id);
+        });
+        boardIcons.appendChild(icon);
+      });
+    }
+
+    // Toggle sidebar with smooth card reflow
+    sidebarToggle.addEventListener('click', () => {
+      const cards = [...board.children].filter(c => c !== boardEmpty);
+      const boardIcons = document.getElementById('board-icons');
+      const ease = '0.25s cubic-bezier(0.2, 0, 0.2, 1)';
+
+      // 1. Capture current card positions
+      const firstRects = new Map();
+      cards.forEach(c => firstRects.set(c, c.getBoundingClientRect()));
+
+      // 2. Freeze all transitions, jump to final state
+      sidebar.style.transition = 'none';
+      boardList.style.transition = 'none';
+      boardIcons.style.transition = 'none';
+      sidebar.classList.toggle('collapsed');
+      sidebar.offsetWidth; // force layout
+
+      // 3. Capture final card positions and invert
+      cards.forEach(c => {
+        const first = firstRects.get(c);
+        const last = c.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        if (dx !== 0 || dy !== 0) {
+          c.style.transition = 'none';
+          c.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
+      });
+
+      // 4. Revert to pre-toggle state (still frozen)
+      sidebar.classList.toggle('collapsed');
+      sidebar.offsetWidth;
+
+      // 5. Re-enable all transitions and toggle for real
+      requestAnimationFrame(() => {
+        sidebar.style.transition = '';
+        boardList.style.transition = '';
+        boardIcons.style.transition = '';
+        sidebar.classList.toggle('collapsed');
+
+        cards.forEach(c => {
+          if (c.style.transform) {
+            c.style.transition = 'transform ' + ease;
+            c.style.transform = '';
+            c.addEventListener('transitionend', function clean(ev) {
+              if (ev.propertyName !== 'transform') return;
+              c.style.transition = '';
+              c.removeEventListener('transitionend', clean);
+            });
+          }
+        });
+      });
+    });
+
+    // Add new board
+    function createNewBoard() {
+      if (allBoards.length >= 10) {
+        showToast('Board limit reached (10). Delete a board to add a new one.');
+        return;
+      }
+      saveBoard();
+      const id = generateId();
+      const name = 'Board ' + (allBoards.length + 1);
+      allBoards.push({ id, name, items: [] });
+      board.classList.add('fade-out');
+      board.addEventListener('transitionend', function onFade(ev) {
+        if (ev.propertyName !== 'opacity') return;
+        board.removeEventListener('transitionend', onFade);
+        activeBoardId = id;
+        clearBoard();
+        saveAllBoards();
+        renderSidebar();
+        requestAnimationFrame(() => board.classList.remove('fade-out'));
+      });
+    }
+
+    document.getElementById('add-board').addEventListener('click', createNewBoard);
+
+    // --- Save board as PNG ---
+    document.getElementById('save-board').addEventListener('click', () => {
+      saveBoard();
+      const boardData = allBoards.find(b => b.id === activeBoardId);
+      if (!boardData) return;
+      document.fonts.ready.then(() => {
+        setTimeout(() => {
+          html2canvas(board, {
+            backgroundColor: document.body.classList.contains('dark') ? '#1a1a1a' : '#f5f3f0',
+            useCORS: true,
+            scale: 2
+          }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = (boardData.name || 'moodboard') + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Board saved!');
+          });
+        }, 100);
+      });
+    });
+
+    // --- Share board link ---
+    document.getElementById('share-board').addEventListener('click', () => {
+      saveBoard();
+      const boardData = allBoards.find(b => b.id === activeBoardId);
+      if (!boardData) return;
+      const data = JSON.stringify({ name: boardData.name, items: boardData.items });
+      const encoded = btoa(unescape(encodeURIComponent(data)));
+      const url = window.location.origin + window.location.pathname + '#board=' + encoded;
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('Link copied to clipboard!');
+      });
+    });
+
+    // --- Load shared board from URL hash ---
+    function loadFromHash() {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#board=')) return;
+      try {
+        const encoded = hash.slice(7);
+        const json = decodeURIComponent(escape(atob(encoded)));
+        const data = JSON.parse(json);
+        if (data.items) {
+          const id = generateId();
+          allBoards.push({ id, name: data.name || 'Shared Board', items: data.items });
+          activeBoardId = id;
+          saveAllBoards();
+          loadBoard();
+          renderSidebar();
+          showToast('Shared board loaded!');
+          history.replaceState(null, '', window.location.pathname);
+        }
+      } catch (e) {}
+    }
+
+    // --- Draggable floating pill (with dock/undock) ---
+    const pill = document.querySelector('.floating-pill');
+    const toolbar = document.querySelector('.toolbar');
+    const mainArea = document.querySelector('.main-area');
+    let pillDragging = false;
+    let pillDocked = false;
+    let pillOffsetX = 0;
+    let pillOffsetY = 0;
+
+    function onPillPointerMove(e) {
+      if (!pillDragging) return;
+
+      const toolbarRect = toolbar.getBoundingClientRect();
+
+      if (pillDocked) {
+        // Currently docked — check if cursor dragged below toolbar to undock
+        if (e.clientY > toolbarRect.bottom) {
+          // Undock
+          pillDocked = false;
+          pill.classList.remove('docked');
+          toolbar.classList.remove('pill-snap-target');
+
+          // Move pill back into main-area
+          mainArea.appendChild(pill);
+
+          // Position at cursor
+          const parentRect = mainArea.getBoundingClientRect();
+          const x = e.clientX - parentRect.left - pillOffsetX;
+          const y = e.clientY - parentRect.top - pillOffsetY;
+          pill.style.bottom = 'auto';
+          pill.style.left = x + 'px';
+          pill.style.top = y + 'px';
+          pill.style.transform = 'rotate(1.5deg)';
+        }
+        return;
+      }
+
+      // Floating drag — move pill
+      const parentRect = mainArea.getBoundingClientRect();
+      let x = e.clientX - parentRect.left - pillOffsetX;
+      let y = e.clientY - parentRect.top - pillOffsetY;
+
+      // Clamp within parent
+      x = Math.max(0, Math.min(parentRect.width - pill.offsetWidth, x));
+      y = Math.max(0, Math.min(parentRect.height - pill.offsetHeight, y));
+
+      pill.style.left = x + 'px';
+      pill.style.top = y + 'px';
+
+      // Snap-target highlight when near toolbar
+      if (e.clientY < toolbarRect.bottom + 20) {
+        toolbar.classList.add('pill-snap-target');
+      } else {
+        toolbar.classList.remove('pill-snap-target');
+      }
+    }
+
+    function onPillPointerUp(e) {
+      if (!pillDragging) return;
+      pillDragging = false;
+      pill.classList.remove('dragging');
+      document.removeEventListener('pointermove', onPillPointerMove);
+      document.removeEventListener('pointerup', onPillPointerUp);
+
+      if (pillDocked) {
+        // Released while still docked — no-op, stays docked
+        toolbar.classList.remove('pill-snap-target');
+        return;
+      }
+
+      const toolbarRect = toolbar.getBoundingClientRect();
+
+      if (e.clientY < toolbarRect.bottom + 20) {
+        // Dock the pill into the toolbar
+        pillDocked = true;
+
+        // Reset all inline styles
+        pill.style.cssText = '';
+        pill.classList.add('docked');
+        toolbar.classList.remove('pill-snap-target');
+
+        // Move DOM node into toolbar, before #save-board
+        const saveBtn = document.getElementById('save-board');
+        toolbar.insertBefore(pill, saveBtn);
+      } else {
+        // Stay floating
+        pill.style.transform = 'none';
+      }
+    }
+
+    pill.addEventListener('pointerdown', (e) => {
+      // When docked, only allow drag from the grip handle
+      if (pillDocked) {
+        if (!e.target.closest('.pill-grip')) return;
+      } else {
+        // When floating, don't drag if clicking a button
+        if (e.target.closest('button')) return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const rect = pill.getBoundingClientRect();
+      pillOffsetX = e.clientX - rect.left;
+      pillOffsetY = e.clientY - rect.top;
+
+      pillDragging = true;
+      pill.classList.add('dragging');
+
+      if (!pillDocked) {
+        // Floating pill drag — switch to top/left positioning
+        const parentRect = mainArea.getBoundingClientRect();
+        pill.style.bottom = 'auto';
+        pill.style.left = (rect.left - parentRect.left) + 'px';
+        pill.style.top = (rect.top - parentRect.top) + 'px';
+        pill.style.transform = 'rotate(1.5deg)';
+      }
+
+      // Use document-level listeners so drag survives DOM moves
+      document.addEventListener('pointermove', onPillPointerMove);
+      document.addEventListener('pointerup', onPillPointerUp);
+    });
+
+    // --- Dark mode toggle ---
+    const themeSwitch = document.getElementById('theme-switch');
+    themeSwitch.addEventListener('change', () => {
+      document.body.classList.toggle('dark', themeSwitch.checked);
+      localStorage.setItem('moodboard-dark', themeSwitch.checked ? '1' : '');
+    });
+    // Restore on load
+    if (localStorage.getItem('moodboard-dark') === '1') {
+      document.body.classList.add('dark');
+      themeSwitch.checked = true;
+    }
+
+    // --- Initialize ---
+    loadAllBoards();
+    loadFromHash();
+    renderSidebar();
+    loadBoard();
+  </script>
+
+</body>
+</html>
